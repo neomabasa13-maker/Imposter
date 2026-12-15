@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Imposter</title>
+    <meta name="claude:search"
+        content="Imposter is a pass-and-play party game for 3 to 20 friends sharing one phone. Players get a secret word except the imposter, give clues, then vote. Includes easy, medium and hard modes, 25 themes, custom words, timer and scoring. Similar to Who Is The Imposter or Spyfall.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080b1a;
+            --card: rgba(255, 255, 255, .06);
+            --line: rgba(255, 255, 255, .12);
+            --tx: #eef0ff;
+            --mut: #9aa0c8;
+            --pu: #8b5cf6;
+            --bl: #38bdf8;
+            --bad: #fb7185;
+            --ok: #4ade80;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media (prefers-color-scheme:light) {
+            :root:not([data-theme="dark"]) {}
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(900px 500px at 15% -10%, #2a1b6b55, transparent), radial-gradient(800px 500px at 100% 10%, #0b4a7a44, transparent), var(--bg);
+            color: var(--tx);
+            font: 16px/1.45 "Bricolage Grotesque", system-ui, sans-serif
+        }
+
+        #app {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 20px 16px 60px
+        }
+
+        h1 {
+            font-size: clamp(3rem, 14vw, 5.5rem);
+            line-height: .9;
+            margin: .2em 0;
+            font-weight: 800;
+            letter-spacing: -.04em
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin: .2em 0 .6em
+        }
+
+        p {
+            color: var(--mut)
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 16px;
+            margin: 12px 0;
+            backdrop-filter: blur(8px)
+        }
+
+        button {
+            font: inherit;
+            color: var(--tx);
+            cursor: pointer;
+            border: 1px solid var(--line);
+            background: var(--card);
+            border-radius: 12px;
+            padding: 10px 14px;
+            min-height: 44px
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--bl);
+            outline-offset: 2px
+        }
+
+        button.p {
+            background: linear-gradient(135deg, var(--pu), #3b82f6);
+            border: 0;
+            font-weight: 600;
+            width: 100%;
+            font-size: 1.05rem;
+            padding: 14px
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        button.on {
+            border-color: var(--bl);
+            background: #38bdf822
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .row>* {
+            flex: 0 0 auto
+        }
+
+        .sp {
+            justify-content: space-between
+        }
+
+        input,
+        select {
+            font: inherit;
+            color: var(--tx);
+            background: #0d1230;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px;
+            min-height: 44px;
+            width: 100%
+        }
+
+        textarea {
+            font: inherit;
+            color: var(--tx);
+            background: #0d1230;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px;
+            width: 100%;
+            min-height: 70px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 8px
+        }
+
+        .big {
+            font-size: clamp(2.2rem, 10vw, 3.4rem);
+            font-weight: 800;
+            text-align: center;
+            margin: .3em 0;
+            letter-spacing: -.03em
+        }
+
+        .civ {
+            background: linear-gradient(135deg, #1d4ed8aa, #0ea5e9aa)
+        }
+
+        .imp {
+            background: linear-gradient(135deg, #9f1239cc, #7c3aedcc)
+        }
+
+        .hero {
+            padding: 8vh 0 3vh
+        }
+
+        .tm {
+            font-size: 3.4rem;
+            font-weight: 800;
+            text-align: center;
+            font-variant-numeric: tabular-nums
+        }
+
+        .pill {
+            font-size: .85rem;
+            color: var(--mut);
+            border: 1px solid var(--line);
+            border-radius: 99px;
+            padding: 2px 10px
+        }
+
+        .bar {
+            height: 8px;
+            border-radius: 9px;
+            background: linear-gradient(90deg, var(--pu), var(--bl))
+        }
+
+        .pop {
+            animation: pop .35s ease
+        }
+
+        @keyframes pop {
+            from {
+                transform: scale(.94);
+                opacity: 0
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            .pop {
+                animation: none
+            }
+        }
+
+        .lab {
+            font-size: .9rem;
+            color: var(--mut);
+            margin: 10px 0 4px;
+            display: block
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+    <script>
+        // ---- Word database: theme -> [icon, description, "easy|medium|hard" word lists]. Add themes here only.
+        const DB = {
+            "South African Celebrities": ["🇿🇦", "Famous South Africans", "Trevor Noah,Bonang Matheba,Black Coffee,Sho Madjozi,Somizi,Pearl Thusi,Cassper Nyovest|Charlize Theron,Nasty C,Minnie Dlamini,Thuso Mbedu,Tyla,Boity,DJ Zinhle|Lira,Uncle Waffles,Kabza De Small,Anele Mdoda"],
+            "International Celebrities": ["🌟", "Global stars", "Beyoncé,Taylor Swift,Drake,Rihanna,Will Smith,Tom Cruise,Messi|Zendaya,Dwayne Johnson,Billie Eilish,Ed Sheeran,Kevin Hart,Adele|Timothée Chalamet,Margot Robbie,Bad Bunny,Pedro Pascal,Florence Pugh,Dua Lipa"],
+            "Football": ["⚽", "Players, clubs, legends", "Messi,Ronaldo,Neymar,Mbappé,Haaland,Salah,Kaizer Chiefs|Orlando Pirates,Mamelodi Sundowns,Thiago Silva,Virgil van Dijk,Luka Modrić|Percy Tau,Ronaldinho,Xavi,Iniesta,Thierry Henry,Themba Zwane,Lyle Foster,Bafana Bafana"],
+            "Amapiano": ["🎹", "Piano artists and hits", "Kabza De Small,DJ Maphorisa,Uncle Waffles,Focalistic,Major League DJz,Young Stunna|Mellow & Sleazy,Tyler ICU,Daliwonga,Njelic,Musa Keys,De Mthuda|Scorpion Kings,Vigro Deep,Felo Le Tee,Sir Trill,Kelvin Momo,Mas Musiq"],
+            "International Music": ["🎧", "Global artists", "Michael Jackson,Eminem,Coldplay,Beatles,Adele,Shakira,Rihanna|Bruno Mars,Linkin Park,Queen,Nirvana,Daft Punk,The Weeknd|Radiohead,Kendrick Lamar,Frank Ocean,Tame Impala,Arctic Monkeys,SZA"],
+            "South African Music": ["🎤", "Local legends and hits", "Brenda Fassie,Johnny Clegg,Mafikizolo,Zahara,Master KG,Kwesta|Hugh Masekela,Miriam Makeba,Black Coffee,Ladysmith Black Mambazo,Die Antwoord,Mi Casa|Freshlyground,Prime Circle,Mandoza,Zola,Busi Mhlongo,Spoek Mathambo"],
+            "South African Food": ["🍖", "Braai and beyond", "Biltong,Pap,Boerewors,Vetkoek,Bunny chow,Koeksister|Chakalaka,Bobotie,Umngqusho,Gatsby,Melktert,Potjiekos|Mogodu,Umqombothi,Smiley,Walkie talkies,Amasi,Morogo"],
+            "International Food": ["🍕", "Dishes of the world", "Pizza,Sushi,Burger,Tacos,Pasta,Curry|Paella,Ramen,Pad Thai,Falafel,Dim sum,Lasagne|Ceviche,Pho,Bibimbap,Tagine,Pierogi,Poutine"],
+            "Animals": ["🦁", "Wild and tame", "Lion,Elephant,Giraffe,Zebra,Dog,Cat,Penguin|Cheetah,Hippo,Meerkat,Pangolin,Flamingo,Octopus|Aardvark,Okapi,Quokka,Axolotl,Narwhal,Honey badger"],
+            "Countries": ["🌍", "Nations to name", "Brazil,Japan,Egypt,Canada,Nigeria,India,Italy|Argentina,Kenya,Norway,Thailand,Mexico,Morocco|Bhutan,Eswatini,Kazakhstan,Uruguay,Madagascar,Slovenia"],
+            "South African Cities and Towns": ["🏙️", "Places in Mzansi", "Johannesburg,Cape Town,Durban,Pretoria,Soweto,Polokwane|Bloemfontein,Gqeberha,Mbombela,Rustenburg,Tzaneen,Pietermaritzburg|Nkowakowa,Mokopane,Upington,Graaff-Reinet,Hermanus,Thohoyandou"],
+            "Movies": ["🎬", "Films everyone knows", "Titanic,Avatar,Frozen,Shrek,Black Panther,Jaws|Inception,Gladiator,Parasite,Coco,Interstellar,Joker|Memento,Whiplash,Oldboy,Heat,Moonlight,Tsotsi"],
+            "TV Shows": ["📺", "Binge-worthy shows", "Friends,Squid Game,Stranger Things,Generations,Money Heist,The Office|Breaking Bad,Game of Thrones,Skeem Saam,Uzalo,Sherlock,Suits|Succession,Severance,Dark,The Wire,Blood & Water,Black Mirror"],
+            "Cartoons": ["🐭", "Animated favourites", "Tom and Jerry,SpongeBob,Mickey Mouse,Bugs Bunny,Scooby-Doo,Pikachu|Naruto,Goku,Dora,Peppa Pig,Looney Tunes,Powerpuff Girls|Rick and Morty,Avatar Aang,Courage the Cowardly Dog,Ben 10,Dexter's Laboratory,Gumball"],
+            "Cars": ["🚗", "Brands and models", "Toyota,BMW,Audi,Ferrari,Tesla,Ford|Golf GTI,Hilux,Mustang,Porsche 911,Lamborghini,Mini Cooper|Koenigsegg,Bugatti Veyron,Skyline GT-R,Defender,Pagani,Corolla Cross"],
+            "Technology": ["💻", "Gadgets and tech", "iPhone,Laptop,WiFi,Bluetooth,Drone,Camera|Router,Blockchain,Bitcoin,Satellite,SSD,Smartwatch|Quantum computer,Kubernetes,GPU,Firewall,Raspberry Pi,Neural network"],
+            "Sports": ["🏉", "Games and codes", "Soccer,Rugby,Cricket,Tennis,Boxing,Swimming|Golf,Netball,Hockey,Cycling,Squash,Athletics|Curling,Fencing,Biathlon,Polo,Lacrosse,Pickleball"],
+            "Famous Athletes": ["🏅", "Sporting greats", "Usain Bolt,Serena Williams,LeBron James,Siya Kolisi,Caster Semenya,Tiger Woods|Wayde van Niekerk,Michael Phelps,Simone Biles,Roger Federer,Tatjana Schoenmaker,Lewis Hamilton|Eliud Kipchoge,Makazole Mapimpi,Allyson Felix,Novak Djokovic,Tadej Pogačar,Faf de Klerk"],
+            "Video Games": ["🎮", "Play to win", "Minecraft,Fortnite,FIFA,Mario,Roblox,Call of Duty|Zelda,GTA,Among Us,Tetris,Pac-Man,Free Fire|Elden Ring,Hollow Knight,Stardew Valley,Celeste,Hades,Disco Elysium"],
+            "Everyday Objects": ["🪥", "Things around you", "Spoon,Toothbrush,Umbrella,Key,Pillow,Kettle|Remote control,Scissors,Torch,Hanger,Plug,Mirror|Stapler,Corkscrew,Thimble,Colander,Doorstop,Paperclip"],
+            "Brands": ["🏷️", "Logos you know", "Nike,Coca-Cola,Apple,Samsung,Woolworths,Shoprite|Puma,Pick n Pay,Checkers,Netflix,Spotify,Vodacom|Discovery,Capitec,Mr Price,Ikea,Patagonia,Rolex"],
+            "Universities": ["🎓", "Campus names", "Wits,UCT,UP,Stellenbosch,Harvard,Oxford|UKZN,Rhodes,UJ,Limpopo University,Cambridge,MIT|Univen,Fort Hare,Nelson Mandela University,Sol Plaatje,Stanford,Sorbonne"],
+            "History": ["🏛️", "People and events", "Nelson Mandela,Cleopatra,Titanic,Pyramids,Napoleon,World War 2|Shaka Zulu,Soweto Uprising,Berlin Wall,Roman Empire,Apartheid,Magna Carta|Great Zimbabwe,Battle of Isandlwana,Cuban Missile Crisis,Mansa Musa,Treaty of Versailles,Rorke's Drift"],
+            "Geography": ["🗺️", "Rivers, peaks, places", "Nile,Sahara,Everest,Kilimanjaro,Amazon,Table Mountain|Limpopo River,Drakensberg,Victoria Falls,Kalahari,Mediterranean,Andes|Okavango Delta,Lake Tanganyika,Mariana Trench,Atacama,Strait of Gibraltar,Orange River"],
+            "Social Media Personalities": ["📱", "Creators and influencers", "MrBeast,Khaby Lame,Kylie Jenner,PewDiePie,Charli D'Amelio,Cristiano Ronaldo|Mark Rober,Emma Watson,Lasizwe,Sabrina Carpenter,KSI,Logan Paul|Ludwig,Ms Rachel,Kai Cenat,Dream,Alfie Deyes"]
+        };
+        const DIFF = {
+            easy: { imps: 1, timer: 180, hint: true, guess: true, restrict: false, d: "Familiar words. The imposter gets the theme as a hint and one last guess if caught." },
+            medium: { imps: 1, timer: 120, hint: false, guess: true, restrict: false, d: "Trickier words, no hint, timed discussion. Multiple imposters allowed." },
+            hard: { imps: 2, timer: 90, hint: false, guess: true, restrict: true, d: "Obscure words, one-word clues, short timer, no hint." }
+        };
+        const TIER = { easy: 0, medium: 1, hard: 2 };
+        const lib = {}; Object.entries(DB).forEach(([k, v]) => { lib[k] = { icon: v[0], d: v[1], w: v[2].split("|").map(s => [...new Set(s.split(",").map(x => x.trim()).filter(Boolean))]) } });
+        // ---- State (game secrets live only in this closure variable, never in storage or the URL)
+        let S = { players: ["", "", ""], diff: "easy", themes: [], imps: 1, timer: 180, rounds: 3, guess: true, restrict: false, custom: "", scores: {}, hist: [], round: 1 };
+        try { const s = JSON.parse(localStorage.getItem("imposter-prefs") || "null"); if (s && s.players) Object.assign(S, { players: s.players, diff: s.diff, themes: s.themes || [] }) } catch (e) { }
+        let G = null, scr = "home", used = new Set(), R = {}, tmr = null, left = 0, running = false, err = "";
+        const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const buzz = n => { try { navigator.vibrate && navigator.vibrate(n) } catch (e) { } };
+        const names = () => S.players.map((p, i) => p.trim() || "Player " + (i + 1));
+        const rec = n => n <= 5 ? 1 : n <= 9 ? 2 : n <= 14 ? 3 : 4;
+        function save() { try { localStorage.setItem("imposter-prefs", JSON.stringify({ players: S.players, diff: S.diff, themes: S.themes })) } catch (e) { } }
+        function go(s) { scr = s; err = ""; render(); window.scrollTo(0, 0) }
+        function setDiff(d) { S.diff = d; const c = DIFF[d]; S.imps = Math.min(c.imps, maxImp()); S.timer = c.timer; S.guess = c.guess; S.restrict = c.restrict; render() }
+        const maxImp = () => Math.max(1, Math.min(Math.floor((S.players.length - 1) / 2), S.players.length - 1));
+        // ---- Engine
+        function pool() {
+            const ts = S.themes.length ? S.themes : Object.keys(lib); let out = [];
+            ts.forEach(t => { if (t === "Custom") S.custom.split(/[\n,]/).map(x => x.trim()).filter(Boolean).forEach(w => out.push([w, "Custom"])); else { const tiers = lib[t].w; const lv = TIER[S.diff]; const ws = S.diff === "hard" ? [...tiers[2], ...tiers[1]] : S.diff === "easy" ? [...tiers[0]] : [...tiers[1], ...tiers[0].slice(3)]; ws.forEach(w => out.push([w, t])) } }); return out
+        }
+        function startRound() {
+            const n = S.players.length; if (n < 3 || n > 20) return err = "Use 3 to 20 players.";
+            if (S.imps < 1 || S.imps >= n || n - S.imps < 1) return err = "Imposters must be fewer than the players.";
+            const nm = names(); if (new Set(nm.map(x => x.toLowerCase())).size < n) return err = "Each player needs a different name.";
+            let p = pool(); if (!p.length) return err = "Add at least one custom word.";
+            let fresh = p.filter(x => !used.has(x[0])); if (!fresh.length) { used.clear(); fresh = p }
+            const [word, theme] = fresh[Math.floor(Math.random() * fresh.length)]; used.add(word);
+            const idx = [...Array(n).keys()].sort(() => Math.random() - .5), imps = new Set(idx.slice(0, S.imps));
+            G = { word, theme, imps, i: 0, order: [...Array(n).keys()].sort(() => Math.random() - .5), votes: [], cands: null, v: 0, vs: [], caught: null, gok: false, revote: false };
+            R = { shown: false }; S.themes.forEach(() => 0); S.players.forEach((_, i) => { if (S.scores[i] == null) S.scores[i] = 0 }); save(); left = S.timer; running = false; clearInterval(tmr); err = ""; go("reveal"); return ""
+        }
+        function tally() { const c = {}; G.vs.forEach(v => c[v] = (c[v] || 0) + 1); const mx = Math.max(...Object.values(c)); const top = Object.keys(c).filter(k => c[k] === mx).map(Number); return { c, top } }
+        function finishVotes() {
+            const { c, top } = tally(); G.counts = c;
+            if (top.length > 1) { if (!G.revote) { G.revote = true; G.cands = top; G.vs = []; G.v = 0; G.tie = true; return go("vote") } G.caught = null } else G.caught = top[0];
+            G.win = G.caught != null && G.imps.has(G.caught) ? "civ" : "imp";
+            if (G.win === "civ" && S.guess) return go("guess"); score()
+        }
+        function score() {
+            const pts = {}; S.players.forEach((_, i) => pts[i] = 0);
+            const ok = G.win === "civ";
+            if (ok) { G.imps.forEach(() => 0); S.players.forEach((_, i) => { if (!G.imps.has(i)) { const v = G.lastVotes[i]; if (v != null && G.imps.has(v)) pts[i] += 2; pts[i] += 1 } }) }
+            else S.players.forEach((_, i) => { if (G.imps.has(i)) pts[i] += 3 });
+            if (G.gok) G.imps.forEach(i => pts[i] += 2);
+            Object.keys(pts).forEach(i => S.scores[i] = (S.scores[i] || 0) + pts[i]); G.pts = pts;
+            S.hist.push({ round: S.round, word: G.word, theme: G.theme, win: G.win === "civ" && !G.gok ? "Civilians" : "Imposters" }); buzz([60, 40, 60]); go("result")
+        }
+        // ---- Timer
+        function tick() { if (running && left > 0) { left--; const e = $("#tm"); if (e) e.textContent = fmt(left); if (left === 0) { running = false; buzz(300); render() } } }
+        const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+        function tgl() { running = !running; clearInterval(tmr); if (running) tmr = setInterval(tick, 1000); render() }
+        // ---- Screens
+        const chip = (t, on, fn, extra = "") => `<button class="${on ? "on" : ""}" aria-pressed="${on}" onclick="${fn}">${extra}${t}</button>`;
+        const V = {
+            home: () => `<div class="hero pop"><h1>Who's the imposter?</h1><p>One phone, one secret word, and someone in your group who doesn't know it. Give clues, spot the bluffer, vote them out.</p>
+<button class="p" onclick="go('setup')">Play</button><div class="row" style="margin-top:12px"><button onclick="go('how')">How to play</button><button onclick="go('themes')">Browse themes</button><button onclick="go('stats')">Scores &amp; history</button></div></div>`,
+            how: () => `<h2>How to play</h2><div class="card"><p><b style="color:var(--tx)">1. Pass the phone.</b> Each player privately taps to see their role. Civilians see the same secret word. The imposter sees none.</p><p><b style="color:var(--tx)">2. Give clues.</b> Go around the circle. Each clue should hint at the word without saying it. Imposters bluff.</p><p><b style="color:var(--tx)">3. Vote.</b> Everyone secretly picks who they suspect. A tie means one revote.</p><p><b style="color:var(--tx)">4. Score.</b> Caught imposters get one last guess at the word. A correct guess steals the win.</p></div>
+<div class="card"><b>Difficulty</b>${Object.entries(DIFF).map(([k, v]) => `<p><b style="color:var(--tx)">${k[0].toUpperCase() + k.slice(1)}:</b> ${v.d}</p>`).join("")}</div><button class="p" onclick="go(G&&['discuss','vote'].includes(prev)?prev:'home')">Back</button>`,
+            themes: () => `<h2>Themes</h2><div class="grid">${Object.entries(lib).map(([k, v]) => `<div class="card" style="margin:0"><div style="font-size:1.8rem">${v.icon}</div><b>${k}</b><p style="margin:.2em 0 0">${v.d} · ${v.w.flat().length} words</p></div>`).join("")}</div><br><button class="p" onclick="go('home')">Back</button>`,
+            setup: () => {
+                const n = S.players.length, nm = S.players; return `<h2>Set up the game</h2>
+<div class="card"><b>Players (${n})</b>${nm.map((p, i) => `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input aria-label="Player ${i + 1} name" placeholder="Player ${i + 1}" maxlength="16" value="${esc(p)}" oninput="S.players[${i}]=this.value"><button aria-label="Remove player ${i + 1}" onclick="rm(${i})" ${n <= 3 ? "disabled" : ""}>✕</button></div>`).join("")}
+<div style="margin-top:10px"><button onclick="add()" ${n >= 20 ? "disabled" : ""}>+ Add player</button></div></div>
+<div class="card"><b>Difficulty</b><div class="row" style="margin-top:8px">${Object.keys(DIFF).map(d => chip(d[0].toUpperCase() + d.slice(1), S.diff === d, `setDiff('${d}')`)).join("")}</div><p style="margin-bottom:0">${DIFF[S.diff].d}</p></div>
+<div class="card"><b>Themes</b> <span class="pill">${S.themes.length ? S.themes.length + " selected" : "random from all"}</span><div class="row" style="margin-top:8px">${Object.entries(lib).map(([k, v]) => chip(k, S.themes.includes(k), `tt('${k.replace(/'/g, "\\'")}')`, v.icon + " ")).join("")}${chip("✍️ Custom words", S.themes.includes("Custom"), "tt('Custom')")}</div>
+${S.themes.includes("Custom") ? `<label class="lab" for="cw">Your words, separated by commas or new lines</label><textarea id="cw" oninput="S.custom=this.value">${esc(S.custom)}</textarea>` : ""}<div style="margin-top:8px"><button onclick="S.themes=[];render()">Random themes</button></div></div>
+<div class="card"><div class="row sp"><label for="im">Imposters (suggested ${rec(n)})</label><select id="im" style="width:90px" onchange="S.imps=+this.value">${Array.from({ length: maxImp() }, (_, i) => `<option ${S.imps === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></div>
+<div class="row sp" style="margin-top:8px"><label for="ti">Discussion timer</label><select id="ti" style="width:120px" onchange="S.timer=+this.value">${[0, 60, 90, 120, 180, 300].map(t => `<option value="${t}" ${S.timer === t ? "selected" : ""}>${t ? fmt(t) : "Off"}</option>`).join("")}</select></div>
+<div class="row sp" style="margin-top:8px"><label for="ro">Rounds</label><select id="ro" style="width:90px" onchange="S.rounds=+this.value">${[1, 3, 5, 7, 10].map(t => `<option ${S.rounds === t ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+<div class="row" style="margin-top:10px">${chip("Final imposter guess: " + (S.guess ? "On" : "Off"), S.guess, "S.guess=!S.guess;render()")}${chip("One-word clues: " + (S.restrict ? "On" : "Off"), S.restrict, "S.restrict=!S.restrict;render()")}</div></div>
+${err ? `<p role="alert" style="color:var(--bad)">${err}</p>` : ""}<div class="row"><button onclick="randomMode()">🎲 Surprise me</button></div><br><button class="p" onclick="S.round=1;S.scores={};S.hist=[];startRound()">Start game</button><br><br><button onclick="go('home')">Back</button>`
+            },
+            reveal: () => {
+                const p = G.order[G.i], nm = names()[p], imp = G.imps.has(p);
+                if (!R.shown) return `<div class="card pop" style="text-align:center;margin-top:12vh"><p>Round ${S.round} · player ${G.i + 1} of ${G.order.length}</p><div class="big">${esc(nm)}</div><p>Take the phone. Make sure nobody else can see the screen.</p><button class="p" onclick="reveal()">Reveal my role</button></div>`;
+                const hint = S.diff === "easy" ? `<p style="color:#fff">Hint: the theme is <b>${esc(G.theme)}</b></p>` : "";
+                return `<div class="card pop ${imp ? "imp" : "civ"}" style="text-align:center;margin-top:8vh"><p style="color:#fff">${esc(nm)}, you are ${imp ? "the imposter" : "a civilian"}</p>${imp ? `<div class="big">Blend in</div><p style="color:#fff">You don't know the word. Listen to the clues and bluff.</p>${hint}` : `<p style="color:#fff">Theme: ${esc(G.theme)}</p><div class="big">${esc(G.word)}</div><p style="color:#fff">Give clues without saying it.</p>`}</div>
+<button class="p" id="hp" onclick="hideNext()" disabled>Hide &amp; pass device</button>`},
+            discuss: () => `<h2>Round ${S.round} of ${S.rounds}</h2><div class="card"><div class="row sp"><span>Theme</span><b>${esc(G.theme)}</b></div>${S.timer ? `<div class="tm" id="tm" aria-live="off">${fmt(left)}</div><div class="bar" style="width:${S.timer ? left / S.timer * 100 : 0}%"></div><div class="row" style="margin-top:12px"><button onclick="tgl()">${running ? "Pause" : "Start timer"}</button><button onclick="left=S.timer;running=false;clearInterval(tmr);render()">Reset</button></div>` : ""}</div>
+<div class="card"><b>Clue order</b><ol style="color:var(--mut)">${G.order.map(i => `<li>${esc(names()[i])}</li>`).join("")}</ol><p>${S.restrict ? "Each clue must be exactly one word." : "Give a short clue about the word."} Never say the word itself. After everyone has gone, discuss who is bluffing.</p></div>
+<button class="p" onclick="prev='discuss';G.v=0;G.vs=[];G.lastVotes={};go('vote')">Go to voting</button><br><br><button onclick="prev='discuss';go('how')">How to play</button>`,
+            vote: () => {
+                const n = S.players.length, nm = names(), v = G.v; if (!R.vshow) return `<div class="card pop" style="text-align:center;margin-top:10vh"><p>${G.tie ? "Tie! Revote between " + G.cands.map(i => esc(nm[i])).join(" and ") : "Secret vote"} · ${v + 1} of ${n}</p><div class="big">${esc(nm[v])}</div><p>Take the phone to vote privately.</p><button class="p" onclick="R.vshow=true;render()">Vote now</button></div>`;
+                const opts = (G.cands || [...Array(n).keys()]).filter(i => i !== v); return `<h2>${esc(nm[v])}, who is the imposter?</h2><div class="grid">${opts.map(i => `<button style="min-height:64px" onclick="castVote(${i})">${esc(nm[i])}</button>`).join("")}</div>`
+            },
+            guess: () => `<div class="card pop" style="margin-top:8vh"><h2>${esc(names()[G.caught])} was caught!</h2><p>Imposter, take the phone. Guess the secret word to steal the win.</p><label class="lab" for="g">Your guess</label><input id="g" autocomplete="off" onkeydown="if(event.key==='Enter')doGuess()"><br><br><button class="p" onclick="doGuess()">Submit guess</button></div>`,
+            result: () => {
+                const nm = names(), civ = G.win === "civ" && !G.gok; return `<div class="card pop ${civ ? "civ" : "imp"}" style="text-align:center"><p style="color:#fff">${civ ? "Civilians win" : "Imposters win"}</p><div class="big">${esc(G.word)}</div><p style="color:#fff">Theme: ${esc(G.theme)}${G.gok ? " · the imposter guessed it" : ""}${G.caught == null ? " · tie held, imposters escaped" : ""}</p></div>
+<div class="card"><b>Roles and votes</b>${nm.map((x, i) => `<div class="row sp" style="margin-top:6px"><span>${esc(x)} ${G.imps.has(i) ? '<span class="pill" style="color:var(--bad)">imposter</span>' : '<span class="pill">civilian</span>'}</span><span>${G.counts[i] || 0} votes · +${G.pts[i]}</span></div>`).join("")}</div>${board()}
+${S.round < S.rounds ? `<button class="p" onclick="S.round++;startRound()">Next round (${S.round + 1} of ${S.rounds})</button><br><br>` : `<p style="text-align:center;font-size:1.2rem">Game over. Winner: <b style="color:var(--tx)">${esc(winner())}</b> 🎉</p>`}
+<div class="row"><button onclick="go('setup')">Change settings</button><button onclick="S.round=1;S.scores={};S.hist=[];startRound()">Quick restart</button><button onclick="go('home')">Home</button></div>`},
+            stats: () => `<h2>Scores &amp; history</h2>${S.hist.length ? board() + `<div class="card"><b>Rounds</b>${S.hist.map(h => `<div class="row sp" style="margin-top:6px"><span>${h.round}. ${esc(h.word)} <span class="pill">${esc(h.theme)}</span></span><span>${h.win}</span></div>`).join("")}</div>` : "<p>No rounds played yet. Finish a round and the results show here.</p>"}<button class="p" onclick="go('home')">Back</button>`
+        };
+        let prev = "home";
+        function board() { const nm = names(), o = Object.entries(S.scores).sort((a, b) => b[1] - a[1]); return `<div class="card"><b>Leaderboard</b>${o.map(([i, s], r) => `<div class="row sp" style="margin-top:6px"><span>${r + 1}. ${esc(nm[i] || "")}</span><b>${s}</b></div>`).join("")}</div>` }
+        function winner() { const o = Object.entries(S.scores).sort((a, b) => b[1] - a[1]); return names()[o[0][0]] }
+        function render() { document.getElementById("app").innerHTML = (V[scr] || V.home)() }
+        // ---- Actions
+        function add() { if (S.players.length < 20) { S.players.push(""); S.imps = Math.min(Math.max(S.imps, 1), maxImp()); render() } }
+        function rm(i) { if (S.players.length > 3) { S.players.splice(i, 1); S.imps = Math.min(S.imps, maxImp()); render() } }
+        function tt(t) { const i = S.themes.indexOf(t); i < 0 ? S.themes.push(t) : S.themes.splice(i, 1); render() }
+        function randomMode() { const d = ["easy", "medium", "hard"][Math.floor(Math.random() * 3)]; setDiff(d); S.themes = Object.keys(lib).sort(() => Math.random() - .5).slice(0, 3); S.imps = Math.min(rec(S.players.length), maxImp()); render() }
+        function reveal() { R.shown = true; render(); setTimeout(() => { const b = document.getElementById('hp'); if (b) b.disabled = false }, 1200) }
+        function hideNext() { buzz(30); R.shown = false; G.i++; if (G.i >= G.order.length) { go("discuss") } else render() }
+        function castVote(i) { G.vs[G.v] = i; G.lastVotes[G.v] = i; buzz(20); R.vshow = false; G.v++; if (G.v >= S.players.length) { G.tie = false; finishVotes() } else render() }
+        function doGuess() { const g = ($("#g").value || "").trim().toLowerCase(); G.gok = g.length > 0 && g === G.word.toLowerCase(); score() }
+        render();
+    </script>
+</body>
+
+</html>
